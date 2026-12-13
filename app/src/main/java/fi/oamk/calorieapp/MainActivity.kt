@@ -39,27 +39,166 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import fi.oamk.calorieapp.ui.theme.CalorieAppTheme
-
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TopAppBar
+import androidx.navigation.NavController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         enableEdgeToEdge()
 
         setContent {
             CalorieAppTheme {
-                Scaffold(
-                    modifier = Modifier.fillMaxSize()
-                ) { innerPadding ->
-                    CalorieApp(
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                ScaffoldApp()
             }
         }
     }
 }
+@Composable
+fun ScaffoldApp() {
 
+    val navController = rememberNavController()
+
+    NavHost(
+        navController = navController,
+        startDestination = "home"
+    ) {
+
+        composable("home") {
+            MainScreen(navController)
+        }
+
+        composable("info") {
+            InfoScreen(navController)
+        }
+
+        composable("settings") {
+            SettingsScreen(navController)
+        }
+    }
+}
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(navController: NavController) {
+
+    var expanded by remember { mutableStateOf(false) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("CalorieApp") },
+
+                actions = {
+                    IconButton(
+                        onClick = { expanded = true }
+                    ) {
+                        Icon(
+                            Icons.Default.MoreVert,
+                            contentDescription = "Menu"
+                        )
+                    }
+
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = {
+                            expanded = false
+                        }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Info") },
+                            onClick = {
+                                expanded = false
+                                navController.navigate("info")
+                            }
+                        )
+
+                        DropdownMenuItem(
+                            text = { Text("Settings") },
+                            onClick = {
+                                expanded = false
+                                navController.navigate("settings")
+                            }
+                        )
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+
+        CalorieApp(
+            modifier = Modifier.padding(innerPadding)
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun InfoScreen(navController: NavController) {
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Info") },
+
+                navigationIcon = {
+                    IconButton(
+                        onClick = {
+                            navController.navigateUp()
+                        }
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
+                        )
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+
+        Text(
+            text = "CalorieApp calculates daily calorie needs based on weight, gender and activity level.",
+            modifier = Modifier.padding(innerPadding).padding(16.dp)
+        )
+    }
+}
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(navController: NavController) {
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Settings") },
+
+                navigationIcon = {
+                    IconButton(
+                        onClick = {
+                            navController.navigateUp()
+                        }
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
+                        )
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+
+        Text(
+            text = "Settings Screen",
+            modifier = Modifier.padding(innerPadding).padding(16.dp)
+        )
+    }
+}
 @Composable
 fun CalorieApp(
     modifier: Modifier = Modifier
